@@ -2,6 +2,7 @@ import argparse
 from pathlib import Path
 import importlib.util
 import re
+import sys
 import warnings
 
 import matplotlib.dates as mdates
@@ -32,6 +33,9 @@ POSITION_EWM_SPAN = 10
 
 
 def _load_module(module_path):
+    module_dir = str(module_path.parent.resolve())
+    if module_dir not in sys.path:
+        sys.path.insert(0, module_dir)
     spec = importlib.util.spec_from_file_location(module_path.stem, module_path)
     if spec is None or spec.loader is None:
         return None
@@ -46,6 +50,8 @@ def _load_module(module_path):
 def _collect_factor_names():
     names = set()
     for script_path in FACTOR_DIR.glob('*.py'):
+        if script_path.stem.startswith('_'):
+            continue
         names.add(script_path.stem)
         module = _load_module(script_path)
         if module is None:
